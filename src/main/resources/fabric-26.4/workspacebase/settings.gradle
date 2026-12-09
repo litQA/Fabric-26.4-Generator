@@ -1,0 +1,301 @@
+// Automatic Maven source switching for the generated Fabric project.
+//
+// Profile resolution order (highest priority first):
+//   Gradle property mcreatorMavenMirror
+//   Gradle property networkProfile
+//   environment variable MCREATOR_MAVEN_MIRROR
+//   environment variable MCREATOR_NETWORK_PROFILE
+//   auto
+//
+// Accepted values: auto, official, cn, ru. Aliases: public -> official, china -> cn,
+// russia -> ru, mirrors -> auto.
+//
+// NOTE: MCreator renders this file through FreeMarker when the workspace is created, so Groovy
+// string interpolation must never be written as a raw dollar-brace sequence in this file.
+// Everything below is built with string concatenation on purpose.
+
+pluginManagement {
+    // Resolution helpers live in this block on purpose: Gradle evaluates pluginManagement before the
+    // rest of the settings script, so script level methods are not reachable from here.
+    def normalizeProfile = { String raw ->
+        def value = raw.trim().toLowerCase(java.util.Locale.ROOT)
+        switch (value) {
+            case 'auto':
+            case 'mirrors':
+                return 'auto'
+            case 'official':
+            case 'public':
+                return 'official'
+            case 'cn':
+            case 'china':
+                return 'cn'
+            case 'ru':
+            case 'russia':
+                return 'ru'
+            default:
+                return null
+        }
+    }
+
+    def firstNonBlank = { List values ->
+        for (Object value : values) {
+            if (value != null) {
+                def text = value.toString().trim()
+                if (!text.isEmpty()) {
+                    return text
+                }
+            }
+        }
+        return null
+    }
+
+    def probeLatency = { String url ->
+        long start = System.currentTimeMillis()
+        boolean reachable = false
+        java.net.HttpURLConnection connection = null
+        java.io.InputStream stream = null
+        try {
+            connection = (java.net.HttpURLConnection) new java.net.URL(url).openConnection()
+            connection.setConnectTimeout(2000)
+            connection.setReadTimeout(2000)
+            connection.setInstanceFollowRedirects(true)
+            connection.setRequestMethod('GET')
+            connection.setRequestProperty('Accept-Encoding', 'identity')
+            connection.setRequestProperty('Range', 'bytes=0-255')
+            connection.setRequestProperty('User-Agent', 'MCreator-Fabric-Generator/network-profile')
+
+            int status = connection.getResponseCode()
+            if (status >= 200 && status < 400) {
+                stream = connection.getInputStream()
+                byte[] buffer = new byte[256]
+                int read = stream.read(buffer)
+                if (read > 0) {
+                    def prefix = new String(buffer, 0, read, 'UTF-8').trim().toLowerCase(java.util.Locale.ROOT)
+                    reachable = !prefix.startsWith('<!doctype html') && !prefix.startsWith('<html')
+                }
+            }
+        } catch (Throwable ignored) {
+            reachable = false
+        } finally {
+            try {
+                if (stream != null) {
+                    stream.close()
+                }
+            } catch (Throwable ignored) {
+                // ignore
+            }
+            try {
+                if (connection != null) {
+                    connection.disconnect()
+                }
+            } catch (Throwable ignored) {
+                // ignore
+            }
+        }
+        return reachable ? Math.max(0L, System.currentTimeMillis() - start) : -1L
+    }
+
+    def readProfileCache = { File cacheFile ->
+        try {
+            if (cacheFile == null || !cacheFile.isFile()) {
+                return null
+            }
+            def store = new java.util.Properties()
+            cacheFile.withInputStream { input -> store.load(input) }
+            def profile = store.getProperty('profile')
+            def timestamp = store.getProperty('timestamp')
+            if (profile == null || timestamp == null) {
+                return null
+            }
+            def normalized = normalizeProfile(profile)
+            if (normalized == null || normalized == 'auto') {
+                return null
+            }
+            long stored = Long.parseLong(timestamp.trim())
+            long age = System.currentTimeMillis() - stored
+            if (age < 0L || age > 1800000L) {
+                return null
+            }
+            return normalized
+        } catch (Throwable ignored) {
+            return null
+        }
+    }
+
+    def writeProfileCache = { File cacheFile, String profile ->
+        try {
+            if (cacheFile == null) {
+                return
+            }
+            cacheFile.getParentFile().mkdirs()
+            cacheFile.setText('profile=' + profile + '\ntimestamp=' + System.currentTimeMillis() + '\n', 'UTF-8')
+        } catch (Throwable ignored) {
+            // A read-only Gradle user home must never break the build.
+        }
+    }
+
+    def decideProfile = {
+        def officialUrls = [
+                'https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml',
+                'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/maven-metadata.xml'
+        ]
+
+        boolean officialReachable = true
+        for (String url : officialUrls) {
+            if (probeLatency(url) < 0L) {
+                officialReachable = false
+            }
+        }
+        if (officialReachable) {
+            return [profile: 'official', source: 'probed']
+        }
+
+        def candidates = [
+                cn: ['https://maven.aliyun.com/repository/public/org/jetbrains/annotations/maven-metadata.xml'],
+                ru: ['https://mvn-mirror.gitverse.ru/repository/maven-public/org/jetbrains/annotations/maven-metadata.xml']
+        ]
+
+        def latencies = [:]
+        candidates.each { name, urls ->
+            long best = -1L
+            for (String url : urls) {
+                long latency = probeLatency(url)
+                if (latency >= 0L && (best < 0L || latency < best)) {
+                    best = latency
+                }
+            }
+            if (best >= 0L) {
+                latencies[name] = best
+            }
+        }
+
+        if (latencies.isEmpty()) {
+            return [profile: 'official', source: 'fallback']
+        }
+
+        long lowest = latencies.values().min()
+        def tied = latencies.findAll { name, latency -> latency == lowest }.keySet().sort()
+        def chosen = tied[0]
+        if (tied.size() > 1) {
+            def locale = java.util.Locale.getDefault()
+            if (tied.contains('cn') && ('CN' == locale.getCountry() || 'zh' == locale.getLanguage())) {
+                chosen = 'cn'
+            } else if (tied.contains('ru') && ('RU' == locale.getCountry() || 'ru' == locale.getLanguage())) {
+                chosen = 'ru'
+            }
+        }
+        return [profile: chosen, source: 'probed']
+    }
+
+    def resolveProfile = {
+        if (gradle.ext.has('mcreatorNetworkProfile')) {
+            return [profile: gradle.ext.mcreatorNetworkProfile, source: gradle.ext.mcreatorNetworkProfileSource]
+        }
+
+        def profile = null
+        def source = null
+        def raw = firstNonBlank([
+                providers.gradleProperty('mcreatorMavenMirror').getOrNull(),
+                providers.gradleProperty('networkProfile').getOrNull(),
+                System.getenv('MCREATOR_MAVEN_MIRROR'),
+                System.getenv('MCREATOR_NETWORK_PROFILE')
+        ])
+
+        def requested = raw == null ? null : normalizeProfile(raw)
+        if (raw != null && requested == null) {
+            throw new GradleException("Unknown Maven network profile '" + raw + "'. Supported values are "
+                    + "auto, official, cn and ru (aliases: public, china, russia, mirrors).")
+        }
+
+        if (requested != null && requested != 'auto') {
+            profile = requested
+            source = 'forced'
+        } else {
+            def cachesRoot = new File(gradle.gradleUserHomeDir, 'caches')
+            def cacheFile = new File(new File(cachesRoot, 'mcreator-fabric-26.4'), 'network-profile.properties')
+            def cached = readProfileCache(cacheFile)
+            if (cached != null) {
+                profile = cached
+                source = 'cached'
+            } else {
+                def decision = decideProfile()
+                profile = decision.profile
+                source = decision.source
+                writeProfileCache(cacheFile, profile)
+            }
+        }
+
+        gradle.ext.mcreatorNetworkProfile = profile
+        gradle.ext.mcreatorNetworkProfileSource = source
+        try {
+            settings.ext.mcreatorNetworkProfile = profile
+            settings.ext.mcreatorNetworkProfileSource = source
+        } catch (Throwable ignored) {
+            // settings.ext is a convenience only, gradle.ext is the authoritative carrier.
+        }
+
+        return [profile: profile, source: source]
+    }
+
+    def network = resolveProfile()
+    System.out.println('[network] profile=' + network.profile + ' (' + network.source + ')')
+
+    repositories {
+        if (network.profile == 'cn') {
+            maven {
+                name = 'AliyunGradlePlugin'
+                url = 'https://maven.aliyun.com/repository/gradle-plugin'
+            }
+            maven {
+                name = 'AliyunPublic'
+                url = 'https://maven.aliyun.com/repository/public'
+            }
+        } else if (network.profile == 'ru') {
+            maven {
+                name = 'GitVersePublic'
+                url = 'https://mvn-mirror.gitverse.ru/repository/maven-public/'
+            }
+        }
+
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+
+    def networkProfile = gradle.ext.has('mcreatorNetworkProfile') ? gradle.ext.mcreatorNetworkProfile : 'official'
+
+    repositories {
+        if (networkProfile == 'cn') {
+            maven {
+                name = 'BMCLAPI'
+                url = 'https://bmclapi2.bangbang93.com/maven'
+            }
+            maven {
+                name = 'AliyunPublic'
+                url = 'https://maven.aliyun.com/repository/public'
+            }
+        } else if (networkProfile == 'ru') {
+            maven {
+                name = 'GitVersePublic'
+                url = 'https://mvn-mirror.gitverse.ru/repository/maven-public/'
+            }
+        }
+
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        maven {
+            name = 'MojangLibraries'
+            url = 'https://libraries.minecraft.net/'
+        }
+        mavenCentral()
+    }
+}

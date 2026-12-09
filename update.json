@@ -1,0 +1,16 @@
+{
+  "generator-fabric-26.4": {
+    "latest": "2026.3-1.0.1.1-beta",
+    "changes": [
+      "2026.3-1.0.1.1-beta",
+      "Initial release of the Fabric generator for Minecraft 26.4",
+      "Ported the Fabric 26.3 generator to Minecraft 26.4 data and resource formats",
+      "Updated Fabric Loom to 1.19-SNAPSHOT and Fabric Loader to 0.20.1",
+      "Updated the generated projects to Gradle 9.9.3",
+      "Generated mixins now tolerate Minecraft builds where a target method is missing",
+      "Added automatic Maven source switching (auto/official/cn/ru) to the generated projects",
+      "Added an offline Gradle helper script to the generated projects",
+      "Special thanks to Lin Ling for her sweet help on this project. Based on the official MCreator project."
+    ]
+  }
+}

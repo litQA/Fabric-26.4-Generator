@@ -1,0 +1,45 @@
+Minecraft Fabric 26.4 Generator (generator-fabric-26.4)
+
+Copyright (c) 2026 LitQA, LinLing
+
+This work is licensed under the Creative Commons Attribution-NonCommercial 4.0
+International Public License (CC BY-NC 4.0).
+
+You are free to:
+
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material
+
+The licensor cannot revoke these freedoms as long as you follow the license terms.
+
+Under the following terms:
+
+  Attribution — You must give appropriate credit, provide a link to the license, and
+  indicate if changes were made. You may do so in any reasonable manner, but not in
+  any way that suggests the licensor endorses you or your use.
+
+  NonCommercial — You may not use the material for commercial purposes.
+
+  No additional restrictions — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+
+No warranties are given. The license may not give you all of the permissions
+necessary for your intended use. Other rights such as publicity, privacy, or moral
+rights may limit how you use the material.
+
+The complete legal text of CC BY-NC 4.0 is available at:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Derivative material
+-------------------
+
+Generator templates, model element definitions and procedure blocks in this plugin
+are derived from the community Fabric-Generator-MCreator project by Goldorion,
+NerdyPuzzle and Spectrall, which is distributed under the GNU General Public License
+v3.0, and from the MCreator generator plugin interface by Pylo. Those derived
+portions remain subject to their original licenses, including GPL-3.0; the full text
+of GPL-3.0 is available at https://www.gnu.org/licenses/gpl-3.0.txt. The CC BY-NC 4.0
+notice above applies to the original work contributed by this project's authors.
+
+Fabric, Minecraft and MCreator are trademarks of their respective owners. This
+project is not affiliated with or endorsed by them.
