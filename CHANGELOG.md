@@ -1,6 +1,6 @@
 # Changelogs
 
-## 2026.3-1.0.1.1-beta
+## 2026.3-1.0.1.2-beta
 
 ### Base version
 
@@ -35,6 +35,12 @@
   shipped inside the plugin archive next to `plugin.json`.
 - Plugin documentation moved to `docs/README.md` (project positioning, compatibility, install, build, network
   configuration, licence).
+- Fixed: generated workspaces no longer declare Maven repositories inside `dependencyResolutionManagement`.
+  The mirror is injected into every project's repository list instead, right before that project's build script
+  runs. With `RepositoriesMode.PREFER_SETTINGS` Gradle ignored the repositories Fabric Loom registers on the
+  project, so every build of a generated workspace failed with
+  `Could not find net.minecraft:minecraft-merged-ab0cf020f3:26.4`, listing only the settings level repositories.
+  That artifact is produced locally by Loom and exists in no public Maven repository.
 
 ### Verification
 
@@ -53,6 +59,10 @@
   `supportedversions` `[202600349611, 202600399999]` and the `generator-26.3.x` dependency.
 - `gradlew-offline.ps1` exercised with a stub distribution: extraction, launcher discovery, task arguments,
   `-Offline`, missing archive and no-wrapper fallback.
+- Repository injection re-checked in the scratch project with Gradle 9.9.3 after the fix: `[network]
+  profile=official (probed)`, injected repositories listed before the build script's own, a Maven Central
+  artifact resolved, and an artifact served only by a project level `exclusiveContent` repository also resolved,
+  which is the shape Fabric Loom uses for its Minecraft dependency.
 - The plugin archive was built twice with a local Gradle 9.9.3 in offline mode; the jar task produces
   `build/libs/generator-fabric-26.4-2026.3.zip`.
 - MCreator's own `GeneratorsTest` was not executed: it needs an MCreator application installation through

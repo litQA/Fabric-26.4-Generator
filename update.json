@@ -1,8 +1,9 @@
 {
   "generator-fabric-26.4": {
-    "latest": "2026.3-1.0.1.1-beta",
+    "latest": "2026.3-1.0.1.2-beta",
     "changes": [
-      "2026.3-1.0.1.1-beta",
+      "2026.3-1.0.1.2-beta",
+      "Fixed generated workspaces failing to resolve Minecraft because settings level Maven repositories overrode the Fabric Loom repositories",
       "Initial release of the Fabric generator for Minecraft 26.4",
       "Ported the Fabric 26.3 generator to Minecraft 26.4 data and resource formats",
       "Updated Fabric Loom to 1.19-SNAPSHOT and Fabric Loader to 0.20.1",
@@ -14,3 +15,4 @@
     ]
   }
 }
+

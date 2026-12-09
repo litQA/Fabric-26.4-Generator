@@ -266,12 +266,19 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-
+// Repositories are injected per project, before its build script runs, and never through
+// dependencyResolutionManagement: Fabric Loom resolves the Minecraft dependency from repositories it
+// registers on the project together with an exclusive content filter, so any settings level repository
+// mode that drops project repositories (PREFER_SETTINGS, FAIL_ON_PROJECT_REPOS) breaks the build with
+// "Could not find net.minecraft:minecraft-merged-<hash>". That artifact is produced by Loom locally and
+// does not exist in any public Maven repository.
+//
+// The mirrors are only prepended; every repository the build script or Loom declares is still used, so a
+// missing artifact falls through to the official locations.
+gradle.beforeProject { project ->
     def networkProfile = gradle.ext.has('mcreatorNetworkProfile') ? gradle.ext.mcreatorNetworkProfile : 'official'
 
-    repositories {
+    project.repositories {
         if (networkProfile == 'cn') {
             maven {
                 name = 'BMCLAPI'

@@ -73,9 +73,16 @@ checked-in wrapper or any build file:
 
 The probe result is cached for 30 minutes under
 `<GRADLE_USER_HOME>/caches/mcreator-fabric-26.4/network-profile.properties`, and every build prints one line
-such as `[network] profile=cn (cached)`. The selected profile is always placed in front of the plain
-repositories, so returning to `official` restores the upstream order. A forced profile never rewrites the
-cache.
+such as `[network] profile=cn (cached)`. A forced profile never rewrites the cache and returning to `official`
+restores the upstream order.
+
+Mirrors are injected into each project's repository list just before that project's build script runs, so they
+are only prepended: Fabric, Mojang and Maven Central stay reachable, and an artifact a mirror does not carry
+falls through to the official location. The workspace keeps Gradle's default `PREFER_PROJECT` repository mode on
+purpose. Declaring repositories in `dependencyResolutionManagement` and switching to `PREFER_SETTINGS` drops the
+repositories Fabric Loom registers on the project, and the build then fails with
+`Could not find net.minecraft:minecraft-merged-<hash>`; that artifact is generated locally by Loom and exists in
+no public Maven repository.
 
 For machines without a global Gradle, the generated workspace ships `gradlew-offline.ps1`:
 
