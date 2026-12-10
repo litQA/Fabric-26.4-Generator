@@ -4,6 +4,7 @@
     "changes": [
       "2026.3-1.0.2.748-beta",
       "Exported plugin archive renamed to the plugin id, without the MCreator version",
+      "Version revision now counts every source file saved since the first commit",
       "2026.3-1.0.1.2-beta",
       "Fixed generated workspaces failing to resolve Minecraft because settings level Maven repositories overrode the Fabric Loom repositories",
       "Initial release of the Fabric generator for Minecraft 26.4",
