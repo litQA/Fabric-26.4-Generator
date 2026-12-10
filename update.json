@@ -6,14 +6,14 @@
       "Exported plugin archive renamed to the plugin id, without the MCreator version",
       "Version revision now counts every source file saved since the first commit",
       "2026.3-1.0.1.2-beta",
-      "Fixed generated workspaces failing to resolve Minecraft because settings level Maven repositories overrode the Fabric Loom repositories",
       "Initial release of the Fabric generator for Minecraft 26.4",
       "Ported the Fabric 26.3 generator to Minecraft 26.4 data and resource formats",
       "Updated Fabric Loom to 1.19-SNAPSHOT and Fabric Loader to 0.20.1",
       "Updated the generated projects to Gradle 9.9.3",
       "Generated mixins now tolerate Minecraft builds where a target method is missing",
-      "Added automatic Maven source switching (auto/official/cn/ru) to the generated projects",
+      "Added automatic Maven source switching (official/cn/ru) to the generated projects",
       "Added an offline Gradle helper script to the generated projects",
+      "Fixed generated workspaces failing to resolve Minecraft because settings level Maven repositories overrode the Fabric Loom repositories",
       "Special thanks to Lin Ling for her sweet help on this project. Based on the official MCreator project."
     ]
   }
