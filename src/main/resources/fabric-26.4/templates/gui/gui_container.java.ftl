@@ -134,7 +134,7 @@ public class ${name}Menu extends AbstractContainerMenu implements ${JavaModName}
 					<#assign slotnum += 1>
 					this.customSlots.put(${component.id}, this.addSlot(new Slot(inventory, ${component.id},
 						${component.gx(data.width) + 1},
-						${component.gy(data.height) + 1}) {
+						${component.gy(data.height) + 1}, Slot.Section.CONTAINER) {
 						private final int slot = ${component.id}; <#-- #5209, this is needed for procedure dependencies -->
 						private int x = ${name}Menu.this.x; <#-- #5239 - x and y provided by slot are in-GUI, not in-world coordinates -->
 						private int y = ${name}Menu.this.y;
@@ -195,10 +195,10 @@ public class ${name}Menu extends AbstractContainerMenu implements ${JavaModName}
 
 			for (int si = 0; si < 3; ++si)
 				for (int sj = 0; sj < 9; ++sj)
-					this.addSlot(new Slot(inv, sj + (si + 1) * 9, ${coffx} + 8 + sj * 18, ${coffy} + 84 + si * 18));
+					this.addSlot(new Slot(inv, sj + (si + 1) * 9, ${coffx} + 8 + sj * 18, ${coffy} + 84 + si * 18, Slot.Section.INVENTORY));
 
 			for (int si = 0; si < 9; ++si)
-				this.addSlot(new Slot(inv, si, ${coffx} + 8 + si * 18, ${coffy} + 142));
+				this.addSlot(new Slot(inv, si, ${coffx} + 8 + si * 18, ${coffy} + 142, Slot.Section.HOTBAR));
 		</#if>
 
 		<#if hasProcedure(data.onOpen)>

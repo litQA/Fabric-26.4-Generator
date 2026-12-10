@@ -57,15 +57,7 @@ public abstract class ${name}Fluid extends FlowingFluid {
 	};
 
 	private ${name}Fluid() {
-		super();
-	}
-
-	@Override public Fluid getFlowing() {
-		return ${JavaModName}Fluids.FLOWING_${REGISTRYNAME};
-	}
-
-	@Override public Fluid getSource() {
-		return ${JavaModName}Fluids.${REGISTRYNAME};
+		super(Fluid.Properties.of()<#if data.generateBucket>.bucketItem(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(${JavaModName}.MODID, "${REGISTRYNAME?lower_case}_bucket")))</#if>);
 	}
 
 	@Override protected boolean canConvertToSource(ServerLevel level) {
@@ -80,12 +72,8 @@ public abstract class ${name}Fluid extends FlowingFluid {
 		return ${data.levelDecrease};
 	}
 
-	@Override public Item getBucket() {
-		return <#if data.generateBucket>${JavaModName}Items.${REGISTRYNAME}_BUCKET<#else>Items.AIR</#if>;
-	}
-
-	@Override protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-		return direction == Direction.DOWN && !isSame(fluid);
+	@Override protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState fluid, Direction direction) {
+		return direction == Direction.DOWN && fluid.getType() != this;
 	}
 
 	@Override public int getTickDelay(LevelReader level) {
@@ -98,10 +86,6 @@ public abstract class ${name}Fluid extends FlowingFluid {
 
 	@Override protected BlockState createLegacyBlock(FluidState state) {
 		return ${JavaModName}Blocks.${REGISTRYNAME}.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
-	}
-
-	@Override public boolean isSame(Fluid fluid) {
-		return fluid == getSource() || fluid == getFlowing();
 	}
 
 	@Override public Optional<SoundEvent> getPickupSound() {
@@ -182,7 +166,7 @@ public abstract class ${name}Fluid extends FlowingFluid {
 	}
 
 	@Environment(EnvType.CLIENT) public static void clientLoad() {
-		FluidRenderingRegistry.register(${JavaModName}Fluids.${REGISTRYNAME}, ${JavaModName}Fluids.FLOWING_${REGISTRYNAME}, new FluidModel.Unbaked(
+		FluidModel.Unbaked model = new FluidModel.Unbaked(
 		new Material(Identifier.parse("${data.textureStill.format("%s:block/%s")}")), new Material(Identifier.parse("${data.textureFlowing.format("%s:block/%s")}")),
 		<#if data.textureRenderOverlay?has_content>new Material(Identifier.parse("${data.textureRenderOverlay.format("%s:textures/%s")}.png"))<#else>null</#if>,
 				<#if data.isFluidTinted()>
@@ -236,7 +220,10 @@ public abstract class ${name}Fluid extends FlowingFluid {
 				<#else>
 				null
 				</#if>
-		));
+		);
+
+		FluidRenderingRegistry.register(${JavaModName}Fluids.${REGISTRYNAME}, model);
+		FluidRenderingRegistry.register(${JavaModName}Fluids.FLOWING_${REGISTRYNAME}, model);
 	}
 }</@javacompress>
 <#-- @formatter:on -->

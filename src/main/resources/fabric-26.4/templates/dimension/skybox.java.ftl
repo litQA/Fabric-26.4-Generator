@@ -101,7 +101,7 @@ public class ${JavaModName}SkyboxRenderer {
 		try (RenderPass renderPass = RenderSystem.getDevice()
 				.createCommandEncoder()
 				.createRenderPass(() -> "${modid} Sun", color, Optional.empty(), depth, OptionalDouble.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.CELESTIAL));
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)), renderPass.activeSubpass()));
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 			renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
@@ -143,7 +143,7 @@ public class ${JavaModName}SkyboxRenderer {
 		try (RenderPass renderPass = RenderSystem.getDevice()
 				.createCommandEncoder()
 				.createRenderPass(() -> "${modid} Moon", color, Optional.empty(), depth, OptionalDouble.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.CELESTIAL));
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)), renderPass.activeSubpass()));
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 			renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
@@ -176,7 +176,7 @@ public class ${JavaModName}SkyboxRenderer {
 		try (RenderPass renderPass = RenderSystem.getDevice()
 				.createCommandEncoder()
 				.createRenderPass(() -> "${modid} Skybox", color, Optional.empty(), depth, OptionalDouble.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.END_SKY));
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.END_SKY)), renderPass.activeSubpass()));
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 			renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());

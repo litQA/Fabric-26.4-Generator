@@ -26,13 +26,17 @@ package ${package}.init;
 
 import java.text.DecimalFormat;
 
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 @Environment(EnvType.CLIENT) public class ${JavaModName}Screens {
 
 	public static void clientLoad() {
 		<#list guis as gui>
-			MenuScreens.register(${JavaModName}Menus.${gui.getModElement().getRegistryNameUpper()}, ${gui.getModElement().getName()}Screen::new);
+			MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) (Object) BuiltInClientRegistries.MENU_SCREEN,
+					${JavaModName}Menus.${gui.getModElement().getRegistryNameUpper()}, ${gui.getModElement().getName()}Screen::new);
 		</#list>
 	}
 
@@ -151,16 +155,16 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 		private double snapToNearest(double value) {
 			if (stepSize <= 0D)
-				return Mth.clamp(value, 0D, 1D);
+				return Math.clamp(value, 0D, 1D);
 
-			value = Mth.lerp(Mth.clamp(value, 0D, 1D), this.minValue, this.maxValue);
+			value = Mth.lerp(Math.clamp(value, 0D, 1D), this.minValue, this.maxValue);
 
 			value = (stepSize * Math.round(value / stepSize));
 
 			if (this.minValue > this.maxValue) {
-				value = Mth.clamp(value, this.maxValue, this.minValue);
+				value = Math.clamp(value, this.maxValue, this.minValue);
 			} else {
-				value = Mth.clamp(value, this.minValue, this.maxValue);
+				value = Math.clamp(value, this.minValue, this.maxValue);
 			}
 
 			return Mth.map(value, this.minValue, this.maxValue, 0D, 1D);
@@ -178,17 +182,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 		@Override
 		protected void applyValue() {}
 
-		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-			guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
-			guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getHandleSprite(), this.getX() + (int) (this.value * (double) (this.width - 8)), this.getY(), 8, this.getHeight(), ARGB.white(this.alpha));
-			int i = this.active ? 16777215 : 10526880;
-			var message = getMessage().copy().withStyle(style -> style.withColor(i)); // TODO 1.21.11: Inefficient, check how Vanilla does this
-			this.extractScrollingStringOverContents(guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), message, 2);
-	
-			if (this.isHovered())
-				guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
-		}
 	}
 }
 <#-- @formatter:on -->

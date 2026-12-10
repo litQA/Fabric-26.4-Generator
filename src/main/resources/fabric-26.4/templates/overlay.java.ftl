@@ -54,14 +54,14 @@ package ${package}.client.screens;
 
 		if (<@procedureOBJToConditionCode data.displayCondition/>) {
 			<#if data.baseTexture?has_content>
-				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, 0, 0, w, h, w, h);
+				guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, 0, 0, 0, 0, w, h, w, h);
 			</#if>
 
 			<#list data.getComponentsOfType("Image") as component>
 				<#if hasProcedure(component.displayCondition)>
 						if (<@procedureOBJToConditionCode component.displayCondition/>) {
 				</#if>
-					guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IMAGE_${component?index}, <@calculatePosition component/>, 0, 0,
+					guiGraphics.blit(GuiPipeline.TEXTURED, IMAGE_${component?index}, <@calculatePosition component/>, 0, 0,
 						${component.getWidth(w.getWorkspace())}, ${component.getHeight(w.getWorkspace())},
 						${component.getWidth(w.getWorkspace())}, ${component.getHeight(w.getWorkspace())});
 				<#if hasProcedure(component.displayCondition)>}</#if>
@@ -69,7 +69,7 @@ package ${package}.client.screens;
 
 			<#list data.getComponentsOfType("Sprite") as component>
 				<#if hasProcedure(component.displayCondition)>if (<@procedureOBJToConditionCode component.displayCondition/>) {</#if>
-					guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SPRITE_${component?index}, <@calculatePosition component/>,
+					guiGraphics.blit(GuiPipeline.TEXTURED, SPRITE_${component?index}, <@calculatePosition component/>,
 						<#if (component.getTextureWidth(w.getWorkspace()) > component.getTextureHeight(w.getWorkspace()))>
 							<@getSpriteByIndex component "width"/>, 0
 						<#else>
@@ -133,7 +133,7 @@ package ${package}.client.screens;
 
 <#macro getSpriteByIndex component dim>
 	<#if hasProcedure(component.spriteIndex)>
-		Mth.clamp((int) <@procedureOBJToNumberCode component.spriteIndex/> *
+		Math.clamp((int) <@procedureOBJToNumberCode component.spriteIndex/> *
 			<#if dim == "width">
 				${component.getWidth(w.getWorkspace())}
 			<#else>

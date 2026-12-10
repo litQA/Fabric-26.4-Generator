@@ -31,23 +31,23 @@ public class ${name}Command {
 		if (environment.include${data.type?replace("MULTIPLAYER_ONLY", "Dedicated")?replace("SINGLEPLAYER_ONLY", "Integrated")})
 		</#if>
 		dispatcher.register(Commands.literal("${data.commandName}")
-			<#if data.permissionLevel != "No requirement">.requires(Commands.hasPermission(Commands.${permissionLevelNumberToEnum(data.permissionLevel)}))</#if>
+			<#if data.permissionLevel != "No requirement">.requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.${permissionLevelName(data.permissionLevel)}))))</#if>
 			${argscode}
 		);
 	}
 }
 
-<#function permissionLevelNumberToEnum level>
+<#function permissionLevelName level>
 	<#if level == "0">
-		<#return "LEVEL_ALL">
+		<#return "ALL">
 	<#elseif level == "1">
-		<#return "LEVEL_MODERATORS">
+		<#return "MODERATORS">
 	<#elseif level == "2">
-		<#return "LEVEL_GAMEMASTERS">
+		<#return "GAMEMASTERS">
 	<#elseif level == "3">
-		<#return "LEVEL_ADMINS">
+		<#return "ADMINS">
 	<#elseif level == "4">
-		<#return "LEVEL_OWNERS">
+		<#return "OWNERS">
 	</#if>
 </#function>
 <#-- @formatter:on -->

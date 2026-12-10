@@ -146,7 +146,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 						${name}Entity.this.setSpeed((float) ${name}Entity.this.getAttribute(Attributes.MOVEMENT_SPEED).getValue());
 
 						float f2 = - (float) (Mth.atan2(dy, (float) Math.sqrt(dx * dx + dz * dz)) * (180 / Math.PI));
-						f2 = Mth.clamp(Mth.wrapDegrees(f2), -85, 85);
+						f2 = Math.clamp(Mth.wrapDegrees(f2), -85, 85);
 						${name}Entity.this.setXRot(this.rotlerp(${name}Entity.this.getXRot(), f2, 5));
 						float f3 = Mth.cos(${name}Entity.this.getXRot() * (float) (Math.PI / 180.0));
 

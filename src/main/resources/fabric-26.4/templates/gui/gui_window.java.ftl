@@ -119,7 +119,8 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 	}
 	</#if>
 
-	@Override public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+	@Override public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
 		<#list tooltips as component>
 			<#assign x = component.gx(data.width)>
 			<#assign y = component.gy(data.height)>
@@ -130,7 +131,7 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 					<#if hasProcedure(component.text)>
 					String hoverText = <@procedureOBJToStringCode component.text/>;
 					if (hoverText != null) {
-						guiGraphics.setComponentTooltipForNextFrame(font, Arrays.stream(hoverText.split("\n")).map(Component::literal).collect(Collectors.toList()), mouseX, mouseY);
+						guiGraphics.setTooltipForNextFrame(font, Arrays.stream(hoverText.split("\n")).map(Component::literal).collect(Collectors.toList()), java.util.Optional.empty(), mouseX, mouseY);
 					}
 					<#else>
 						guiGraphics.setTooltipForNextFrame(font, Component.translatable("gui.${modid}.${registryname}.${component.getName()}"), mouseX, mouseY);
@@ -138,10 +139,10 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 				}
 		</#list>
 
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(guiGraphics);
 
 		<#list textFields as component>
-		${component.getName()}.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		${component.getName()}.extractWidgetRenderState(guiGraphics);
 		</#list>
 
 		<@javacompress>
@@ -155,28 +156,29 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 				<#if hasProcedure(component.displayCondition)>
 					if (<@procedureOBJToConditionCode component.displayCondition/>)
 				</#if>
-				InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics,
+				EntityPortraitWidget.extractEntityInInventoryFollowsMouse(guiGraphics,
 					this.leftPos + ${x + 10} - halfWidth, this.topPos + ${y + 20} - halfHeight,
 					this.leftPos + ${x + 10} + halfWidth, this.topPos + ${y + 20} + halfHeight,
 					${component.scale}, -livingEntity.getBbHeight() / (2.0f * livingEntity.getScale()),
 					${component.rotationX / 20.0}f <#if followMouse> + (float) Math.atan((this.leftPos + ${x + 10} - mouseX) / 40.0)</#if>,
-					<#if followMouse>(float) Math.atan((this.topPos + ${y + 21 - 50} - mouseY) / 40.0)<#else>0</#if>, livingEntity
+					<#if followMouse>(float) Math.atan((this.topPos + ${y + 21 - 50} - mouseY) / 40.0)<#else>0</#if>,
+					Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(livingEntity, 1.0f)
 				);
 			}
 		</#list>
 		</@javacompress>
 	}
 
-	@Override public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+	@Override public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 
 		<#if data.renderBgLayer>
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+			guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 		</#if>
 
 		<#list data.getComponentsOfType("Image") as component>
 			<#if hasProcedure(component.displayCondition)>if (<@procedureOBJToConditionCode component.displayCondition/>) {</#if>
-				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IMAGE_${component?index},
+				guiGraphics.blit(GuiPipeline.TEXTURED, IMAGE_${component?index},
 					this.leftPos + ${component.gx(data.width)}, this.topPos + ${component.gy(data.height)}, 0, 0,
 					${component.getWidth(w.getWorkspace())}, ${component.getHeight(w.getWorkspace())},
 					${component.getWidth(w.getWorkspace())}, ${component.getHeight(w.getWorkspace())});
@@ -185,7 +187,7 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 
 		<#list data.getComponentsOfType("Sprite") as component>
 			<#if hasProcedure(component.displayCondition)>if (<@procedureOBJToConditionCode component.displayCondition/>) {</#if>
-				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SPRITE_${component?index},
+				guiGraphics.blit(GuiPipeline.TEXTURED, SPRITE_${component?index},
 					this.leftPos + ${component.gx(data.width)}, this.topPos + ${component.gy(data.height)},
 					<#if (component.getTextureWidth(w.getWorkspace()) > component.getTextureHeight(w.getWorkspace()))>
 						<@getSpriteByIndex component "width"/>, 0
@@ -225,7 +227,7 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 	}
 	</#if>
 
-	@Override protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	@Override protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		<#list data.getComponentsOfType("Label") as component>
 			<#if hasProcedure(component.displayCondition)>
 				if (<@procedureOBJToConditionCode component.displayCondition/>)
@@ -285,8 +287,8 @@ public class ${name}Screen extends AbstractContainerScreen<${name}Menu> implemen
 				</#if>
 				<@buttonOnClick component/>
 			) {
-				@Override public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-					guiGraphics.blit(RenderPipelines.GUI_TEXTURED, sprites.get(isActive(), isHoveredOrFocused()), getX(), getY(), 0, 0, width, height, width, height);
+				@Override public void extractContents(GuiGraphicsExtractor guiGraphics) {
+					guiGraphics.blit(GuiPipeline.TEXTURED, sprites.get(isActive(), isHovered() || isFocused()), getX(), getY(), 0, 0, width, height, width, height);
 				}
 			};
 
@@ -373,7 +375,7 @@ e -> {
 
 <#macro getSpriteByIndex component dim>
 	<#if hasProcedure(component.spriteIndex)>
-		Mth.clamp((int) <@procedureOBJToNumberCode component.spriteIndex/> *
+		Math.clamp((int) <@procedureOBJToNumberCode component.spriteIndex/> *
 			<#if dim == "width">
 				${component.getWidth(w.getWorkspace())}
 			<#else>
