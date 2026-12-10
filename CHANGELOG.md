@@ -1,11 +1,13 @@
 # Changelogs
 
-## 2026.3-1.0.2.20-beta
+## 2026.3-1.0.2.748-beta
 
 ### Changes
 
 - Renamed the exported archive to `generator-fabric-26.4.zip`: the MCreator version stays in `plugin.json`
   only, as `plugin_id`-based archive naming requires.
+- Version revision is now the cumulative number of source files saved since the first commit (748, counted
+  with `git log --numstat` over non-documentation files), not just the files touched by the previous commit.
 
 ## 2026.3-1.0.1.2-beta
 
