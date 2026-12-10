@@ -77,7 +77,7 @@ public class ${name}BlockEntity extends RandomizableContainerBlockEntity impleme
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	@Override public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+	@Override public CompoundTag getUpdateTag(HolderGetter.Provider lookupProvider) {
 		return this.saveWithFullMetadata(lookupProvider);
 	}
 

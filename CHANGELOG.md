@@ -1,5 +1,12 @@
 # Changelogs
 
+## 2026.3-1.0.2.20-beta
+
+### Changes
+
+- Renamed the exported archive to `generator-fabric-26.4.zip`: the MCreator version stays in `plugin.json`
+  only, as `plugin_id`-based archive naming requires.
+
 ## 2026.3-1.0.1.2-beta
 
 ### Base version
@@ -22,7 +29,7 @@
   121 inherited from `datapack-26.3.x`.
 - `fabric.mod.json` now requires `fabricloader >=0.20.1`.
 - New generator id `generator-fabric-26.4`, name `Minecraft Fabric 26.4 Generator`, archive
-  `generator-fabric-26.4-2026.3.zip`, supported MCreator builds `202600349611`–`202600399999`.
+  `generator-fabric-26.4.zip`, supported MCreator builds `202600349611`–`202600399999`.
 - Generated workspaces resolve Maven repositories through an automatic network profile
   (`official` → `cn` → `ru`), selectable with `-PnetworkProfile=`, `MCREATOR_NETWORK_PROFILE` or
   `-PmcreatorMavenMirror=`, cached for 30 minutes, with one `[network] profile=…` log line per build.
@@ -64,7 +71,7 @@
   artifact resolved, and an artifact served only by a project level `exclusiveContent` repository also resolved,
   which is the shape Fabric Loom uses for its Minecraft dependency.
 - The plugin archive was built twice with a local Gradle 9.9.3 in offline mode; the jar task produces
-  `build/libs/generator-fabric-26.4-2026.3.zip`.
+  `build/libs/generator-fabric-26.4.zip`.
 - MCreator's own `GeneratorsTest` was not executed: it needs an MCreator application installation through
   `mcreator_path`, which is not available in this environment.
 

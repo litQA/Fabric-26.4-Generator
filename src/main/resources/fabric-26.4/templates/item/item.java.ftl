@@ -50,6 +50,9 @@ public class ${name}Item extends Item {
 				<#if data.immuneToFire>
 				.fireResistant()
 				</#if>
+				<#if data.stayInGridWhenCrafting && data.recipeRemainder?? && !data.recipeRemainder.isEmpty()>
+				.craftRemainder(${mappedMCItemToItem(data.recipeRemainder)})
+				</#if>
 				<#if data.hasBannerPatterns()>
 				.delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(PROVIDED_PATTERNS))
 				</#if>
@@ -169,26 +172,7 @@ public class ${name}Item extends Item {
 	}
 	</#if>
 
-	<#if data.stayInGridWhenCrafting>
-		<#if data.recipeRemainder?? && !data.recipeRemainder.isEmpty()>
-			@Override public ItemStackTemplate getCraftingRemainder(ItemStack itemstack) {
-				return new ItemStackTemplate(${mappedMCItemToItem(data.recipeRemainder)});
-			}
-		<#elseif data.damageOnCrafting && data.damageCount != 0>
-			@Override public ItemStackTemplate getCraftingRemainder(ItemStack itemstack) {
-				ItemStack retval = new ItemStack(this);
-				retval.setDamageValue(itemstack.getDamageValue() + 1);
-				if(retval.getDamageValue() >= retval.getMaxDamage()) {
-					return null;
-				}
-				return ItemStackTemplate.fromNonEmptyStack(retval);
-			}
-		<#else>
-			@Override public ItemStackTemplate getCraftingRemainder(ItemStack itemstack) {
-				return new ItemStackTemplate(this);
-			}
-		</#if>
-	</#if>
+	<#-- 26.4: remainder is a property, not an overridable method -->
 
 	<#if !data.isFood && data.useDuration != 0> <#-- If item is food, this is handled by the consumable component -->
 	@Override public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {

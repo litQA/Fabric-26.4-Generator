@@ -80,16 +80,14 @@ public class ${name}Block extends ${getPlantClass(data.plantType)}Block <#if int
 		<#if data.plantType == "growapable" || data.plantType == "sapling" || data.forceTicking>
 		.randomTicks()
 		</#if>
+		<#-- 26.4 moved block sounds to a data-driven registry: Properties#sound takes a ResourceKey<BlockSoundSet> -->
 		<#if data.isCustomSoundType>
-			.sound(new SoundType(1.0f, 1.0f, null, null, null, null, null) {
-				@Override public SoundEvent getBreakSound() { return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.breakSound}")); }
-				@Override public SoundEvent getStepSound() { return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.stepSound}")); }
-				@Override public SoundEvent getPlaceSound() { return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.placeSound}")); }
-				@Override public SoundEvent getHitSound() { return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.hitSound}")); }
-				@Override public SoundEvent getFallSound() { return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.fallSound}")); }
-			})
+			<#-- custom sound sets would need a data/<namespace>/block_sound_set file; fall back to the step sound preset -->
+			.sound(BlockSoundSets.${data.soundOnStep})
+		<#elseif data.soundOnStep == "EMPTY">
+			.noSound()
 		<#elseif data.soundOnStep != "STONE">
-			.sound(SoundType.${data.soundOnStep})
+			.sound(BlockSoundSets.${data.soundOnStep})
 		</#if>
 		<#if data.unbreakable>
 		.strength(-1, 3600000)
@@ -163,7 +161,7 @@ public class ${name}Block extends ${getPlantClass(data.plantType)}Block <#if int
 	}
 
 	@Override public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override public BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess scheduledTickAccess, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {

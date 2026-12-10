@@ -50,19 +50,21 @@ public class ${JavaModName}Tabs {
 			.backgroundTexture(Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_item_search.png"))
 			</#if>
 			<#if tab.hideTitle>.hideTitle()</#if>
-			.displayItems((parameters, tabData) -> {
-				<#list tabMap.get("CUSTOM:" + tab.getModElement().getName()) as tabElement>
-				tabData.accept(${mappedMCItemToItem(tabElement)});
-				</#list>
-			}).build()
+			.build()
 		);
+
+		CreativeModeTabEvents.modifyOutputEvent(TAB_${tab.getModElement().getRegistryNameUpper()}).register(tabData -> {
+			<#list tabMap.get("CUSTOM:" + tab.getModElement().getName()) as tabElement>
+			tabData.accept(${mappedMCItemToItem(tabElement)});
+			</#list>
+		});
 	</#list>
 
 		<#if vanillaTabs?has_content>
 			<#list vanillaTabs as tabName>
 				CreativeModeTabEvents.modifyOutputEvent(${generator.map(tabName, "tabs")}).register(tabData -> {
 					<#list tabMap.get(tabName) as tabElement>
-					tabData.accept(${mappedMCItemToItem(tabElement)}<#if tabName == "OP_BLOCKS">, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY</#if>);
+					tabData.accept(${mappedMCItemToItem(tabElement)});
 					</#list>
 				});
 			</#list>

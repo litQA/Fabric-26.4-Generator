@@ -334,13 +334,13 @@ public class ${JavaModName}Variables {
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, PlayerVariablesSyncMessage> STREAM_CODEC = StreamCodec.of(
 				(RegistryFriendlyByteBuf buffer, PlayerVariablesSyncMessage message) -> {
-					TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, buffer.registryAccess());
+					TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, buffer.registries());
 					message.data.serialize(output);
 					buffer.writeNbt(output.buildResult());
 				},
 				(RegistryFriendlyByteBuf buffer) -> {
 					PlayerVariablesSyncMessage message = new PlayerVariablesSyncMessage(new PlayerVariables());
-					message.data.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, buffer.registryAccess(), buffer.readNbt()));
+					message.data.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, buffer.registries(), buffer.readNbt()));
 					return message;
 				}
 		);

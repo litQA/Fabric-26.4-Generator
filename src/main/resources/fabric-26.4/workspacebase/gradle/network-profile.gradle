@@ -1,0 +1,51 @@
+// Applies the repositories selected by gradle/network-profile-settings.gradle.
+// The official repositories stay last so a mirror failure can still fall back to the public source.
+//
+// Repositories are added through the project, never through dependencyResolutionManagement: Fabric
+// Loom resolves the Minecraft dependency from repositories it registers on the project together with
+// an exclusive content filter, so PREFER_SETTINGS or FAIL_ON_PROJECT_REPOS breaks the build with
+// "Could not find net.minecraft:minecraft-merged-<hash>" (that artifact is produced by Loom locally
+// and exists in no public Maven repository).
+def profile = gradle.ext.mcreatorNetworkProfile ?: 'official'
+ext.mcreatorNetworkProfile = profile
+
+if (profile == 'cn') {
+    ext.loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
+    ext.loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
+    ext.loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
+}
+
+repositories {
+    if (profile == 'cn') {
+        maven {
+            name = 'BMCLAPI'
+            url = 'https://bmclapi2.bangbang93.com/maven'
+        }
+        maven {
+            name = 'AliyunPublic'
+            url = 'https://maven.aliyun.com/repository/public'
+        }
+        maven {
+            name = 'TencentCentral'
+            url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+        }
+        maven {
+            name = 'HuaweiCentral'
+            url = 'https://repo.huaweicloud.com/repository/maven/'
+        }
+    } else if (profile == 'ru') {
+        maven {
+            name = 'GitVersePublic'
+            url = 'https://mvn-mirror.gitverse.ru/repository/maven-public/'
+        }
+    }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'MojangLibraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    mavenCentral()
+}

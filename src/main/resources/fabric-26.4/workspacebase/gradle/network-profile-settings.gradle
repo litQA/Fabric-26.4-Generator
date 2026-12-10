@@ -1,0 +1,214 @@
+// Resolves the network profile used for plugin and dependency resolution.
+// Official sources are tried first. Mirrors are only used after official connectivity fails.
+//
+// Profile resolution order (highest priority first):
+//   Gradle property mcreatorMavenMirror
+//   Gradle property networkProfile
+//   environment variable MCREATOR_MAVEN_MIRROR
+//   environment variable MCREATOR_NETWORK_PROFILE
+//   auto
+//
+// Accepted values: auto, official, cn, ru. Aliases: public -> official, china -> cn,
+// russia -> ru, mirrors -> auto.
+//
+// NOTE: MCreator renders .gradle files through FreeMarker when the workspace is created, so no
+// raw dollar-brace sequence may appear in this file. Every string is built by concatenation.
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+import java.util.Properties
+
+def normalizeProfile = { String raw ->
+    def value = raw.trim().toLowerCase(Locale.ROOT)
+    switch (value) {
+        case 'auto':
+        case 'mirrors':
+            return 'auto'
+        case 'official':
+        case 'public':
+            return 'official'
+        case 'cn':
+        case 'china':
+            return 'cn'
+        case 'ru':
+        case 'russia':
+            return 'ru'
+        default:
+            return null
+    }
+}
+
+def firstNonBlank = { List values ->
+    for (Object value : values) {
+        if (value != null) {
+            def text = value.toString().trim()
+            if (!text.isEmpty()) {
+                return text
+            }
+        }
+    }
+    return null
+}
+
+def probeLatency = { String address ->
+    long started = System.currentTimeMillis()
+    boolean reachable = false
+    HttpURLConnection connection = null
+    try {
+        connection = (HttpURLConnection) new URL(address).openConnection()
+        connection.setConnectTimeout(2000)
+        connection.setReadTimeout(2000)
+        connection.setInstanceFollowRedirects(true)
+        connection.setRequestMethod('GET')
+        connection.setRequestProperty('User-Agent', 'MCreator-Fabric-Generator/1.0')
+        int status = connection.getResponseCode()
+        if (status < 200 || status >= 400) {
+            return -1L
+        }
+        InputStream stream = connection.getInputStream()
+        try {
+            stream.read()
+            reachable = true
+        } finally {
+            stream.close()
+        }
+    } catch (Throwable ignored) {
+        return -1L
+    } finally {
+        if (connection != null) {
+            connection.disconnect()
+        }
+    }
+    return reachable ? (System.currentTimeMillis() - started) : -1L
+}
+
+def requested = firstNonBlank([
+        providers.gradleProperty('mcreatorMavenMirror').getOrNull(),
+        providers.gradleProperty('networkProfile').getOrNull(),
+        System.getenv('MCREATOR_MAVEN_MIRROR'),
+        System.getenv('MCREATOR_NETWORK_PROFILE')
+])
+
+def requestedProfile = requested == null ? 'auto' : normalizeProfile(requested)
+if (requested != null && requestedProfile == null) {
+    throw new GradleException("Unknown Maven network profile '" + requested + "'. Supported values are "
+            + "auto, official, cn and ru (aliases: public, china, russia, mirrors).")
+}
+
+def cacheFile = new File(gradle.gradleUserHomeDir, 'caches/mcreator-fabric-generator/network-profile.properties')
+long cacheTtlMs = 30L * 60L * 1000L
+
+String profile = requestedProfile
+boolean resolvedByProbe = false
+boolean loadedFromCache = false
+
+if (profile == 'auto') {
+    String cachedProfile = null
+    if (cacheFile.isFile()) {
+        try {
+            Properties cached = new Properties()
+            cacheFile.withInputStream { cached.load(it) }
+            long savedAt = Long.parseLong(cached.getProperty('timestamp', '0'))
+            String savedProfile = normalizeProfile(cached.getProperty('profile', ''))
+            if (savedProfile != null && savedProfile != 'auto' && System.currentTimeMillis() - savedAt <= cacheTtlMs) {
+                cachedProfile = savedProfile
+            }
+        } catch (Throwable ignored) {
+            cachedProfile = null
+        }
+    }
+
+    if (cachedProfile != null) {
+        profile = cachedProfile
+        loadedFromCache = true
+    } else {
+        List<String> officialProbes = [
+                'https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.pom',
+                'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom'
+        ]
+        boolean officialReachable = true
+        officialProbes.each { officialUrl ->
+            if (officialReachable && probeLatency(officialUrl) < 0L) {
+                officialReachable = false
+            }
+        }
+
+        if (officialReachable) {
+            profile = 'official'
+            resolvedByProbe = true
+        } else {
+            List<Map<String, String>> candidates = [
+                    [profile: 'cn', url: 'https://maven.aliyun.com/repository/central/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom'],
+                    [profile: 'cn', url: 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom'],
+                    [profile: 'cn', url: 'https://repo.huaweicloud.com/repository/maven/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom'],
+                    [profile: 'ru', url: 'https://mvn-mirror.gitverse.ru/repository/maven-public/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom']
+            ]
+            long bestMs = Long.MAX_VALUE
+            candidates.each { candidate ->
+                long currentMs = probeLatency(candidate.url)
+                if (currentMs >= 0L && currentMs < bestMs) {
+                    bestMs = currentMs
+                    profile = candidate.profile
+                    resolvedByProbe = true
+                }
+            }
+            if (!resolvedByProbe) {
+                profile = 'official'
+            }
+        }
+    }
+}
+
+if (requestedProfile == 'auto' && resolvedByProbe && !loadedFromCache) {
+    try {
+        cacheFile.parentFile.mkdirs()
+        Properties cached = new Properties()
+        cached.setProperty('profile', profile)
+        cached.setProperty('timestamp', System.currentTimeMillis().toString())
+        cacheFile.withOutputStream { cached.store(it, 'MCreator Fabric generator network profile cache') }
+    } catch (Throwable ignored) {
+        // A read-only Gradle home must not break configuration.
+    }
+}
+
+gradle.ext.networkProfile = profile
+gradle.ext.mcreatorNetworkProfile = profile
+gradle.ext.mcreatorNetworkProfileSource = loadedFromCache ? 'cached'
+        : (requestedProfile == 'auto' ? (resolvedByProbe ? 'probed' : 'forced') : 'forced')
+println('[network] profile=' + profile + ' (' + gradle.ext.mcreatorNetworkProfileSource + ')')
+
+// Loom downloads game libraries and the version manifest from its own endpoints. In the cn profile
+// they are redirected to BMCLAPI before any project is evaluated.
+if (profile == 'cn') {
+    gradle.beforeProject { project ->
+        project.ext.loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
+        project.ext.loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
+        project.ext.loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
+    }
+}
+
+// Mirrors are prepended, so a missing artifact still falls through to the official locations.
+pluginManagement.repositories.clear()
+pluginManagement.repositories {
+    if (profile == 'cn') {
+        maven {
+            name = 'AliyunGradlePlugin'
+            url = 'https://maven.aliyun.com/repository/gradle-plugin'
+        }
+        maven {
+            name = 'AliyunPublic'
+            url = 'https://maven.aliyun.com/repository/public'
+        }
+    } else if (profile == 'ru') {
+        maven {
+            name = 'GitVersePublic'
+            url = 'https://mvn-mirror.gitverse.ru/repository/maven-public/'
+        }
+    }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+    gradlePluginPortal()
+}

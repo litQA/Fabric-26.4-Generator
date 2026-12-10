@@ -119,15 +119,14 @@ public class ${getClassName()}Block extends ${getBlockClass(data.blockBase)}
 		<#if (data.colorOnMap!"DEFAULT") != "DEFAULT">
 			.mapColor(MapColor.${data.colorOnMap})
 		</#if>
+		<#-- 26.4 moved block sounds to a data-driven registry: Properties#sound takes a ResourceKey<BlockSoundSet> -->
 		<#if data.isCustomSoundType>
-			.sound(new SoundType(1.0f, 1.0f,
-			        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.breakSound}")),
-			        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.stepSound}")),
-			        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.placeSound}")),
-			        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.hitSound}")),
-			        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("${data.fallSound}"))))
+			<#-- custom sound sets would need a data/<namespace>/block_sound_set file; fall back to the step sound preset -->
+			.sound(BlockSoundSets.${data.soundOnStep})
+		<#elseif data.soundOnStep == "EMPTY">
+			.noSound()
 		<#elseif data.soundOnStep != "STONE">
-			.sound(SoundType.${data.soundOnStep})
+			.sound(BlockSoundSets.${data.soundOnStep})
 		</#if>
 		<#if data.unbreakable>
 			.strength(-1, 3600000)
@@ -503,7 +502,7 @@ public class ${getClassName()}Block extends ${getBlockClass(data.blockBase)}
 
 	<#if data.isWaterloggable>
 	@Override public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 	</#if>
 

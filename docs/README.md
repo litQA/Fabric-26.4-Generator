@@ -32,7 +32,7 @@ keep coming from a single maintained source.
 ## Install
 
 1. Build the plugin archive (see below).
-2. Drop `generator-fabric-26.4-2026.3.zip` into the MCreator `plugins` folder, or install it from
+2. Drop `generator-fabric-26.4.zip` into the MCreator `plugins` folder, or install it from
    Preferences → Plugins.
 3. Restart MCreator and pick **Minecraft Fabric 26.4 Generator** as the generator for a new workspace.
 
@@ -42,7 +42,7 @@ keep coming from a single maintained source.
 ./gradlew build
 ```
 
-The jar task writes `build/libs/generator-fabric-26.4-2026.3.zip`, which is a plugin package rather than a
+The jar task writes `build/libs/generator-fabric-26.4.zip`, which is a plugin package rather than a
 library jar:
 
 ```

@@ -326,22 +326,7 @@ public class ${name}Item extends FishingRodItem {
 </#macro>
 
 <#macro commonMethods>
-	<#if data.stayInGridWhenCrafting>
-		<#if data.damageOnCrafting && data.usageCount != 0>
-			@Override public ItemStackTemplate getCraftingRemainder(ItemStack itemstack) {
-				ItemStack retval = new ItemStack(this);
-				retval.setDamageValue(itemstack.getDamageValue() + 1);
-				if(retval.getDamageValue() >= retval.getMaxDamage()) {
-					return null;
-				}
-				return ItemStackTemplate.fromNonEmptyStack(retval);
-			}
-		<#else>
-			@Override public ItemStackTemplate getCraftingRemainder(ItemStack itemstack) {
-				return new ItemStackTemplate(this);
-			}
-		</#if>
-	</#if>
+	<#-- 26.4: crafting remainder is a Item.Properties value, not an overridable method -->
 
 	<@addSpecialInformation data.specialInformation, "item." + modid + "." + registryname/>
 
