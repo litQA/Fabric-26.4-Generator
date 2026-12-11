@@ -99,7 +99,8 @@ public class ${JavaModName}Blocks {
 	// End of user code block custom blocks
 
 	private static <B extends Block> B register(String name, Function<BlockBehaviour.Properties, B> supplier) {
-		return Registry.register(BuiltInRegistries.BLOCK, ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(${JavaModName}.MODID, name)), supplier.apply(BlockBehaviour.Properties.of()));
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(${JavaModName}.MODID, name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, supplier.apply(BlockBehaviour.Properties.of().setId(key)));
 	}
 
 	<#if hasTintedBlocks>

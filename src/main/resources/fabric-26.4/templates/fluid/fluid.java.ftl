@@ -146,10 +146,6 @@ public abstract class ${name}Fluid extends FlowingFluid {
 	}
 
 	public static class Flowing extends ${name}Fluid {
-		protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-			super.createFluidStateDefinition(builder);
-			builder.add(LEVEL);
-		}
 
 		public int getAmount(FluidState state) {
 			return state.getValue(LEVEL);
