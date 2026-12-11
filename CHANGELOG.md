@@ -1,5 +1,33 @@
 # Changelogs
 
+## 2026.3-1.0.5.839-beta
+
+### Fixes
+
+Fixed 4 bug(s).
+
+- Right-click procedures only ran on the client: the block changed its inventory and played a sound,
+  but the server never executed the procedure, so required materials were not consumed and no result
+  item appeared. The last consumed item also came back after a moment.
+- Blocks and entities that use the NBT procedure blocks failed to build with
+  `cannot find symbol: variable <mod>NbtData`.
+- Elements that use block inventory, block or entity NBT, slot access and fuel power blocks generated
+  empty expressions, and the workspace failed to build with `illegal start of expression`.
+- Generated workspaces could not resolve Minecraft because settings level Maven repositories
+  overrode the Fabric Loom repositories.
+
+## 2026.3-1.0.2.751-beta
+
+### Changes
+
+- Custom armor models render again on 26.4: the equipment layer mixin now also targets the
+  9-argument `renderLayers` overload used by `HumanoidArmorLayer` (the 11-argument one was the only
+  target before, so `ARMOR_MODELS` was never consulted).
+- Armor supply textures with the right look: when a piece has a custom model texture, the generated
+  `equipment/<armor>.json` layer now points at it instead of `<armor>_layer_1`, and `processResources`
+  copies `textures/entities/*.png` (plus legacy `textures/models/armor/*.png`) into
+  `textures/entity/equipment/humanoid`, where 26.4 resolves equipment layers.
+
 ## 2026.3-1.0.2.748-beta
 
 ### Changes
@@ -82,3 +110,6 @@
 - `git revert` the delivery commit; the 26.3 generator directory is untouched by this change, so MCreator
   falls back to the built-in `fabric-26.3` generator once `generator-fabric-26.4` is removed from
   `~/.mcreator/plugins/`.
+
+
+

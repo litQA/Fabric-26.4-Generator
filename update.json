@@ -1,7 +1,12 @@
 {
   "generator-fabric-26.4": {
-    "latest": "2026.3-1.0.2.748-beta",
+    "latest": "2026.3-1.0.5.839-beta",
     "changes": [
+      "2026.3-1.0.5.839-beta",
+      "Right-click triggers execute on the server only, so materials are consumed and results appear",
+      "Generated <mod>NbtData helper is written and registered again, fixing cannot find symbol errors",
+      "Restored the block inventory, NBT, slot access and fuel power procedure templates that generated empty expressions",
+      "Generated workspaces resolve Minecraft again because settings level Maven repositories no longer override Fabric Loom repositories",
       "2026.3-1.0.2.748-beta",
       "Exported plugin archive renamed to the plugin id, without the MCreator version",
       "Version revision now counts every source file saved since the first commit",
@@ -18,3 +23,6 @@
     ]
   }
 }
+
+
+
