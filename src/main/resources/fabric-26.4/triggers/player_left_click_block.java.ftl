@@ -12,10 +12,14 @@ public ${name}Procedure() {
 			"blockstate": "level.getBlockState(pos)"
 			}/>
 		</#assign>
-		if (hand == player.getUsedItemHand())
-		    execute(${dependenciesCode});
-		boolean result = eventResult;
-		eventResult = true;
-		return result ? InteractionResult.PASS : InteractionResult.FAIL;
+		if (hand != player.getUsedItemHand())
+			return InteractionResult.PASS;
+		if (!level.isClientSide()) {
+			execute(${dependenciesCode});
+			boolean result = eventResult;
+			eventResult = true;
+			return result ? InteractionResult.PASS : InteractionResult.FAIL;
+		}
+		return InteractionResult.PASS;
 	});
 }

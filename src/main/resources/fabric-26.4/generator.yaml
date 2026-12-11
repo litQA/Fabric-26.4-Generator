@@ -85,6 +85,8 @@ base_templates:
   - template: modbase/variableslist.java.ftl
     name: "@SRCROOT/@BASEPACKAGEPATH/network/@JavaModNameVariables.java"
     condition: hasVariables()
+  - template: modbase/nbtdata.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/procedures/@JavaModNameNbtData.java"
   - template: elementinits/tabs.java.ftl
     name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameTabs.java"
     condition: hasItemsInTabs()

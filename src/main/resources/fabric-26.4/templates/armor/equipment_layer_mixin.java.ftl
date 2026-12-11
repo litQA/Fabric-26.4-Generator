@@ -30,5 +30,16 @@ public abstract class EquipmentLayerRendererMixin {
 			return armorModel.getGenericArmorModel(itemStack, layerType, model);
 		return model;
 	}
+
+	@ModifyVariable(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)I", at = @At("HEAD"), argsOnly = true, require = 0)
+	public <S> Model<? super S> renderLayersSimple(Model<? super S> model, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> resourceKey, Model<? super S> originalModel, S state, ItemStack itemStack, PoseStack poseStack,
+			SubmitNodeCollector submitNodeCollector, int lightCoords, int outlineColor) {
+		if (!${JavaModName}ArmorModels.ARMOR_MODELS.containsKey(itemStack.getItem()) || layerType == EquipmentClientInfo.LayerType.WINGS)
+			return model;
+		${JavaModName}ArmorModels.ArmorModel armorModel = ${JavaModName}ArmorModels.ARMOR_MODELS.get(itemStack.getItem());
+		if (armorModel.getHumanoidArmorModel(itemStack, layerType, model) != null)
+			return armorModel.getGenericArmorModel(itemStack, layerType, model);
+		return model;
+	}
 }
 <#-- @formatter:on -->

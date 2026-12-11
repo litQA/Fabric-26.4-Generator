@@ -41,6 +41,7 @@ public class ${JavaModName} implements ModInitializer {
 		<#if w.hasSounds()>${JavaModName}Sounds.load();</#if>
 		<#if w.hasItemsInTabs()>${JavaModName}Tabs.load();</#if>
 		<#if w.hasVariables()>${JavaModName}Variables.variablesLoad();</#if>
+		${package}.procedures.${JavaModName}NbtData.load();
 		<#if types.configuredfeatures?has_content>${JavaModName}Features.load();</#if>
 		<#if types.particles?has_content>${JavaModName}ParticleTypes.load();</#if>
 		<#if types.fluids?has_content>${JavaModName}Fluids.load();</#if>
